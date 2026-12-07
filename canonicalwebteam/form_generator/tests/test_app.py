@@ -187,6 +187,48 @@ class TestFormGenerator(unittest.TestCase):
         self.assertEqual(kwargs["formPath"], "/test")
 
     @patch("canonicalwebteam.form_generator.app.render_template")
+    def test_load_form_extra_context(self, mock_render_template):
+        """
+        Test that extra keyword arguments are passed to the template, and
+        can't replace the variables set by load_form.
+        """
+        form_generator = FormGenerator(self.app, self.form_template_path)
+
+        form_generator._load_form_json = MagicMock(
+            return_value={
+                "/test": {
+                    "fieldsets": [{"fields": []}],
+                    "formData": {"title": "Test Form"},
+                }
+            }
+        )
+
+        form_generator.form_metadata = {
+            "/test": {
+                "file_path": "path/to/form.json",
+                "template": "test-template",
+            }
+        }
+
+        form_generator.load_form(
+            "/test",
+            returnUrl="/thank-you",
+            cta="Get the eBook",
+            showCommentsField=True,
+            fieldsets="ignored",
+        )
+
+        mock_render_template.assert_called_once()
+        _, kwargs = mock_render_template.call_args
+        self.assertEqual(kwargs["cta"], "Get the eBook")
+        self.assertTrue(kwargs["showCommentsField"])
+        self.assertEqual(kwargs["fieldsets"], [{"fields": []}])
+        self.assertEqual(
+            kwargs["formData"],
+            {"title": "Test Form", "returnUrl": "/thank-you"},
+        )
+
+    @patch("canonicalwebteam.form_generator.app.render_template")
     def test_load_child_form(self, mock_render_template):
         """
         Test loading a child form using parent's form data.

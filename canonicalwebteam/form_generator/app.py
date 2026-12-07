@@ -94,6 +94,7 @@ class FormGenerator:
         lpUrl: str = None,
         lpId: int = None,
         product: str = None,
+        **kwargs,
     ) -> str:
         """
         Jinja function that returns an HTML string form.
@@ -107,6 +108,8 @@ class FormGenerator:
         :param lpUrl: Landing page URL (optional)
         :param lpId: Landing page ID (optional)
         :param product: Product name (optional)
+        :param kwargs: Extra context variables passed to the form template
+            (optional). They can't replace the variables set by load_form.
         :return: HTML form
         :usage: {{ load_form('/aws', title='Talk to our experts',
             returnUrl='/contact#contact-form-success') }}
@@ -147,16 +150,18 @@ class FormGenerator:
                 if value is not None:
                     form_data[key] = value
 
-            return render_template(
-                self.form_template_path,
-                fieldsets=form_json["fieldsets"],
-                formData=form_data,
-                isModal=is_modal,
-                modalId=form_json.get("modalId"),
-                path=form_path if is_child else None,
-                formId=formId,
-                formPath=form_path,
-            )
+            context = {
+                **kwargs,
+                "fieldsets": form_json["fieldsets"],
+                "formData": form_data,
+                "isModal": is_modal,
+                "modalId": form_json.get("modalId"),
+                "path": form_path if is_child else None,
+                "formId": formId,
+                "formPath": form_path,
+            }
+
+            return render_template(self.form_template_path, **context)
         except Exception as e:
             abort(
                 500,
