@@ -1,3 +1,7 @@
+## [2.3.0] - 2026-12-07
+### Added
+- `load_form` accepts extra keyword arguments and passes them to the form template as context variables. They can't replace the variables set by `load_form`.
+
 ## [2.2.0] - 2026-01-12
 ### Added
 - Add customizable formData parameters to load_form: title, introText, returnUrl, and lpUrl. These optional parameters override the values from form-data.json when provided.

@@ -29,6 +29,7 @@ You can then call the `load_form` function from within a Jinja template. The fun
 - `lpUrl` (optional): Landing page URL - overrides the lpUrl from JSON
 - `lpId` (optional): Landing page ID - overrides the lpId from JSON
 - `product` (optional): Product name - overrides the product from JSON
+- Any other keyword argument (optional): passed to the form template as a context variable. It can't replace `fieldsets`, `formData`, `isModal`, `modalId`, `path`, `formId` or `formPath`
 
 ### Usage Examples
 
@@ -67,6 +68,16 @@ You can then call the `load_form` function from within a Jinja template. The fun
     product='MySQL',
     returnUrl='/data/mysql#contact-form-success') | safe }}
 ```
+
+**Passing extra context to the form template:**
+```
+{{ load_form('/engage',
+    formId=1234,
+    cta='Get the eBook',
+    showCommentsField=True) | safe }}
+```
+
+In the form template, `cta` and `showCommentsField` are then available as regular variables.
 
 See the [full guide](https://webteam.canonical.com/practices/automated-form-builder) for more information.
 
